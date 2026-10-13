@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>agora02 | Personal Workspace & Apps</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'></text></svg>">
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  
+  <style>
+    :root {
+      --bg: #000000;
+      --card-bg: rgba(255, 255, 255, 0.04);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --card-hover-border: rgba(255, 255, 255, 0.22);
+      --text-main: #f5f5f7;
+      --text-sub: #86868b;
+      --accent: #2997ff;
+      --font: "Pretendard", -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      font-family: var(--font);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* 은은한 애플 스타일 앰비언트 글로우 */
+    .ambient-glow {
+      position: fixed;
+      width: 600px;
+      height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(41, 151, 255, 0.12) 0%, rgba(147, 51, 234, 0.05) 50%, transparent 70%);
+      top: -200px;
+      left: 50%;
+      transform: translateX(-50%);
+      pointer-events: none;
+      z-index: 0;
+      filter: blur(80px);
+    }
+
+    /* 상단 네비게이션 바 */
+    nav {
+      position: sticky;
+      top: 0;
+      width: 100%;
+      height: 52px;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      z-index: 100;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 14px;
+      letter-spacing: -0.01em;
+      color: var(--text-main);
+      text-decoration: none;
+    }
+
+    .nav-brand span.badge {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #a1a1a6;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .nav-links a {
+      color: var(--text-sub);
+      text-decoration: none;
+      font-size: 12px;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--text-main);
+    }
+
+    /* 메인 컨테이너 */
+    main {
+      flex: 1;
+      max-width: 1040px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 80px 24px 100px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* 히어로 섹션 */
+    .hero {
+      text-align: center;
+      margin-bottom: 64px;
+    }
+
+    .hero-eyebrow {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .hero-title {
+      font-size: 48px;
+      line-height: 1.12;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin-bottom: 16px;
+      background: linear-gradient(180deg, #ffffff 0%, #a1a1a6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    @media (max-width: 640px) {
+      .hero-title {
+        font-size: 34px;
+      }
+    }
+
+    .hero-desc {
+      font-size: 18px;
+      line-height: 1.5;
+      color: var(--text-sub);
+      max-width: 580px;
+      margin: 0 auto;
+      font-weight: 400;
+      word-break: keep-all;
+    }
+
+    /* 앱 그리드 */
+    .section-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #6e6e73;
+      letter-spacing: 0.02em;
+      margin-bottom: 20px;
+      text-transform: uppercase;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 24px;
+    }
+
+    /* 애플 프리미엄 앱 카드 */
+    .app-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 30px;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .app-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top right, rgba(255, 255, 255, 0.06), transparent 60%);
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      pointer-events: none;
+    }
+
+    .app-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--card-hover-border);
+      background: rgba(255, 255, 255, 0.06);
+      box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.8), 0 0 20px rgba(41, 151, 255, 0.12);
+    }
+
+    .app-card:hover::before {
+      opacity: 1;
+    }
+
+    .app-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .app-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .app-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+      background: rgba(41, 151, 255, 0.12);
+      color: #2997ff;
+      border: 1px solid rgba(41, 151, 255, 0.3);
+    }
+
+    .app-badge.live {
+      background: rgba(52, 199, 89, 0.12);
+      color: #34c759;
+      border-color: rgba(52, 199, 89, 0.3);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .app-badge.live::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #34c759;
+      box-shadow: 0 0 8px #34c759;
+    }
+
+    .app-content h3 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+      color: #ffffff;
+    }
+
+    .app-content p {
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text-sub);
+      margin-bottom: 28px;
+      word-break: keep-all;
+    }
+
+    .app-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .app-meta {
+      font-size: 12px;
+      color: #6e6e73;
+    }
+
+    .app-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+      transition: gap 0.2s;
+    }
+
+    .app-card:hover .app-cta {
+      gap: 10px;
+    }
+
+    /* 향후 추가될 프로젝트 플레이스홀더 카드 */
+    .app-card.placeholder {
+      border: 1px dashed rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.015);
+      cursor: default;
+    }
+
+    .app-card.placeholder:hover {
+      transform: none;
+      box-shadow: none;
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    /* 푸터 */
+    footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 32px 24px;
+      text-align: center;
+      font-size: 12px;
+      color: #6e6e73;
+    }
+
+    footer a {
+      color: #a1a1a6;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ambient-glow"></div>
+
+  <!-- 상단 바 -->
+  <nav>
+    <a href="/" class="nav-brand">
+      <span> agora02</span>
+      <span class="badge">Hub</span>
+    </a>
+    <div class="nav-links">
+      <a href="https://github.com/agora02" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </nav>
+
+  <!-- 메인 본문 -->
+  <main>
+    <div class="hero">
+      <div class="hero-eyebrow">Personal Web Apps & Experiments</div>
+      <h1 class="hero-title">Crafted with Purpose.</h1>
+      <p class="hero-desc">직접 기획하고 만든 웹 애플리케이션 컬렉션입니다. 아래 카드를 클릭하면 앱으로 바로 이동합니다.</p>
+    </div>
+
+    <div class="section-label">Featured Projects</div>
+
+    <div class="grid">
+      <!-- 1. 예랑 마블 룰렛 카드 -->
+      <a href="https://agora02.github.io/yerang-roulette/" class="app-card" target="_blank">
+        <div>
+          <div class="app-header">
+            <div class="app-icon" style="background: linear-gradient(135deg, #f59e0b, #ef4444);">
+              🎯
+            </div>
+            <span class="app-badge live">Live Online</span>
+          </div>
+          <div class="app-content">
+            <h3>예랑 마블 룰렛</h3>
+            <p>공식 Box2D 물리 엔진 기반의 네온 마블 레이스 추첨기. 주간 담당자 자동 등록, 글래스모피즘 사이드바, 실시간 줌 배율 제어를 지원합니다.</p>
+          </div>
+        </div>
+        <div class="app-footer">
+          <span class="app-meta">WebAssembly • Box2D</span>
+          <span class="app-cta">바로가기 <span>→</span></span>
+        </div>
+      </a>
+
+      <!-- 2. 신규 프로젝트 준비중 플레이스홀더 카드 -->
+      <div class="app-card placeholder">
+        <div>
+          <div class="app-header">
+            <div class="app-icon" style="background: rgba(255, 255, 255, 0.05); color: #6e6e73;">
+              ✨
+            </div>
+            <span class="app-badge" style="background: rgba(255, 255, 255, 0.05); color: #86868b; border-color: rgba(255, 255, 255, 0.1);">Coming Soon</span>
+          </div>
+          <div class="app-content">
+            <h3 style="color: #a1a1a6;">Next Project</h3>
+            <p>다음에 완성될 새로운 웹 애플리케이션이 이 자리에 등록될 예정입니다.</p>
+          </div>
+        </div>
+        <div class="app-footer">
+          <span class="app-meta">Future Project</span>
+          <span class="app-meta" style="color: #555;">Preparing...</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p>© 2026 agora02. Hosted on <a href="https://pages.github.com/" target="_blank">GitHub Pages</a>.</p>
+  </footer>
+
+</body>
+</html>
